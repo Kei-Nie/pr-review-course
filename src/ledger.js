@@ -6,6 +6,7 @@ export const categories = [
   { name: '交通', color: 'sage', code: 'travel' },
   { name: '购物', color: 'blue', code: 'shopping' },
   { name: '休闲', color: 'gold', code: 'life' },
+  { name: '医疗', color: 'teal', code: 'medical' },
   { name: '其他', color: 'mauve', code: 'other' },
 ]
 

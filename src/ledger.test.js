@@ -183,8 +183,8 @@ describe('R6 保存与读取', () => {
     expect(fromRow(row)).toEqual(expense)
   })
 
-  test('R6 保存与读取：数据库分类代码对应界面上的五种分类', () => {
-    const codes = ['food', 'travel', 'shopping', 'life', 'other']
+  test('R6 保存与读取：数据库分类代码对应界面上的六种分类', () => {
+    const codes = ['food', 'travel', 'shopping', 'life', 'medical', 'other']
     expect(categories.map((category) => toRow({ ...expense, category }).category)).toEqual(codes)
     expect(codes.map((category) => fromRow({ ...toRow(expense), category }).category)).toEqual(categories)
   })
