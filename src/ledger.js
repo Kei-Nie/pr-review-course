@@ -57,6 +57,12 @@ export function expensesOn(expenses, day) {
   return expenses.filter((expense) => expense.day === day)
 }
 
+// 选中日期所在月份的全部消费，例如 2026-12-05 → 2026 年 12 月
+export function expensesInMonth(expenses, date) {
+  const month = `${date.getFullYear()}-${date.getMonth() + 1}`
+  return expenses.filter((expense) => expense.day.startsWith(month))
+}
+
 export function totalCents(expenses) {
   return expenses.reduce((sum, expense) => sum + expense.cents, 0)
 }
