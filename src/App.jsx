@@ -245,8 +245,8 @@ export default function App() {
     checking: '正在确认登录状态…',
     'signed-out': '登录后，这里会显示你自己的消费记录',
     loading: '正在读取你的消费记录…',
-    error: '暂时读不到你的消费记录',
-  }[status] ?? (isToday ? '记下今天的第一笔消费' : '这一天还没有消费记录')
+    error: '暂时读不到你的消费记录，可以点「重试」再读一次',
+  }[status] ?? (isToday ? '今天还没记账，点「记一笔」开始' : '这一天没有消费记录')
 
   const dismissSheet = () => setSheet(null)
 
@@ -319,7 +319,7 @@ export default function App() {
                 <p>{emptyMessage}</p>
               </div>
             ) : (
-              <ul className="dot-grid">
+              <ul className="dot-grid" aria-label="当天的消费记录">
                 {dailyExpenses.map((expense) => (
                   <li key={expense.id}>
                     <button
