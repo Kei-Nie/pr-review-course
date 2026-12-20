@@ -1,103 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import Account from './Account.jsx'
-import Sheet from './Sheet.jsx'
+import DateNav from './DateNav.jsx'
+import ExpenseDetails from './ExpenseDetails.jsx'
+import ExpenseForm from './ExpenseForm.jsx'
+import ExpenseMap from './ExpenseMap.jsx'
 import { deleteExpense as deleteStoredExpense, fetchExpenses, insertExpense, migrateLocalExpenses } from './expenseStore.js'
-import { addExpense, categories, dateKey, expensesOn, maxNoteLength, parseAmount, removeExpense, shiftDay, totalCents } from './ledger.js'
+import { formatMoney } from './format.js'
+import { addExpense, dateKey, expensesOn, removeExpense, shiftDay, totalCents } from './ledger.js'
 import { supabase } from './supabase.js'
 import { useSession } from './useSession.js'
 import './App.css'
-
-const dateFormat = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' })
-const fullDateFormat = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })
-const moneyFormat = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' })
-
-function formatMoney(cents) {
-  return moneyFormat.format(cents / 100)
-}
-
-function ExpenseForm({ onSave, onDismiss, storageError, pending }) {
-  const [amount, setAmount] = useState('')
-  const [category, setCategory] = useState(categories.at(-1))
-  const [note, setNote] = useState('')
-  const [error, setError] = useState('')
-  const amountRef = useRef(null)
-
-  function handleSubmit(event) {
-    event.preventDefault()
-    if (pending) return
-    const cents = parseAmount(amount)
-    if (cents === null) {
-      setError('请输入大于 0 的金额，最多 7 位整数和 2 位小数。')
-      amountRef.current.focus()
-      return
-    }
-
-    onSave({ cents, category, note: note.trim() })
-  }
-
-  return (
-    <Sheet title="记一笔" onDismiss={onDismiss} initialFocusRef={amountRef} error={storageError}>
-      <form className="expense-form" noValidate onSubmit={handleSubmit}>
-        <div>
-          <label className="field-label" htmlFor="amount">金额</label>
-          <div className="amount-field">
-            <span aria-hidden="true">¥</span>
-            <input
-              id="amount"
-              ref={amountRef}
-              required
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder="0.00"
-              value={amount}
-              aria-invalid={Boolean(error)}
-              aria-describedby={error ? 'amount-error' : undefined}
-              onChange={(event) => {
-                setAmount(event.target.value)
-                setError('')
-              }}
-            />
-          </div>
-          {error && <p className="field-error" id="amount-error" role="alert">{error}</p>}
-        </div>
-        <fieldset className="category-field">
-          <legend className="field-label">分类</legend>
-          <div className="category-options">
-            {categories.map((option) => (
-              <label className="category-option" key={option.name}>
-                <input
-                  type="radio"
-                  name="category"
-                  checked={category === option}
-                  onChange={() => setCategory(option)}
-                />
-                <span><i className={'category-color ' + option.color} />{option.name}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <div>
-          <label className="field-label" htmlFor="note">备注 <span className="optional">选填</span></label>
-          <textarea id="note" rows="2" maxLength={maxNoteLength} value={note} onChange={(event) => setNote(event.target.value)} />
-        </div>
-        <button className="primary-button" type="submit" disabled={pending}>{pending ? '正在保存…' : '保存消费'}</button>
-      </form>
-    </Sheet>
-  )
-}
-
-function ExpenseDetails({ expense, onDismiss, onDelete, storageError, pending }) {
-  return (
-    <Sheet title="消费详情" onDismiss={onDismiss} error={storageError}>
-      <div className="expense-details">
-        <div className="detail-amount">{formatMoney(expense.cents)}</div>
-        <div className="detail-category"><i className={'category-color ' + expense.category.color} />{expense.category.name}</div>
-        {expense.note && <p className="detail-note">{expense.note}</p>}
-        <button type="button" className="delete-button" disabled={pending} onClick={() => onDelete(expense.id)}>{pending ? '正在删除…' : '删除消费'}</button>
-      </div>
-    </Sheet>
-  )
-}
 
 export default function App() {
   const [today, setToday] = useState(() => new Date())
@@ -263,21 +175,7 @@ export default function App() {
 
       <main className="journal-layout">
         <section className="daily-panel" aria-labelledby="selected-date">
-          <nav className="date-nav" aria-label="按天浏览">
-            <button type="button" className="icon-button" aria-label="前一天" onClick={() => setChosenDay(shiftDay(selectedDay, -1))}>
-              <span className="chevron previous" aria-hidden="true" />
-            </button>
-            <div className="date-label">
-              <h2 id="selected-date">{(selectedDay.getFullYear() === today.getFullYear() ? dateFormat : fullDateFormat).format(selectedDay)}</h2>
-              {isToday ? <span>今天</span> : <button type="button" onClick={() => setChosenDay(null)}>回到今天</button>}
-            </div>
-            <button type="button" className="icon-button" aria-label="后一天" disabled={isToday} onClick={() => {
-              const nextDay = shiftDay(selectedDay, 1)
-              setChosenDay(dateKey(nextDay) === dateKey(today) ? null : nextDay)
-            }}>
-              <span className="chevron" aria-hidden="true" />
-            </button>
-          </nav>
+          <DateNav selectedDay={selectedDay} today={today} isToday={isToday} onChoose={setChosenDay} />
 
           <div className="daily-summary" aria-live="polite" aria-atomic="true">
             <div>
@@ -307,39 +205,7 @@ export default function App() {
           </div>
         </section>
 
-        <section className="map-panel" aria-labelledby="map-title">
-          <div className="map-heading"><h2 id="map-title">消费地图</h2></div>
-          <div className="map-paper">
-            {dailyExpenses.length === 0 ? (
-              <div className="empty-map">
-                <div className="empty-illustration" aria-hidden="true">
-                  <div className="paper-sheet"><i /><i /><i /></div>
-                  <div className="paper-spark" />
-                </div>
-                <p>{emptyMessage}</p>
-              </div>
-            ) : (
-              <ul className="dot-grid">
-                {dailyExpenses.map((expense) => (
-                  <li key={expense.id}>
-                    <button
-                      id={'expense-' + expense.id}
-                      type="button"
-                      className={'expense-dot ' + expense.category.color}
-                      aria-label={expense.category.name + ' ' + formatMoney(expense.cents) + (expense.note ? ' ' + expense.note : '')}
-                      onClick={(event) => showSheet(event, { type: 'details', expense })}
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <ul className="map-legend" aria-label="分类图例">
-            {categories.map(({ name, color }) => (
-              <li key={name}><i className={'category-color ' + color} />{name}</li>
-            ))}
-          </ul>
-        </section>
+        <ExpenseMap dailyExpenses={dailyExpenses} emptyMessage={emptyMessage} onOpen={(event, expense) => showSheet(event, { type: 'details', expense })} />
       </main>
 
       {sheet?.type === 'add' && <ExpenseForm onSave={saveExpense} onDismiss={dismissSheet} storageError={storageError} pending={pending} />}

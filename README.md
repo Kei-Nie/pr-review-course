@@ -9,7 +9,9 @@
 | `src/ledger.js` | 纯逻辑：金额解析、日期、添加/删除、当日总额、坏数据校验、App 记录 ⇄ 数据库行。不碰界面、不连网络，适合写单元测试。 |
 | `src/expenseStore.js` | 读写 Supabase `expenses` 表，以及把旧版 localStorage 记录迁移到云端。 |
 | `src/useSession.js` | 当前 Supabase 登录会话。 |
-| `src/App.jsx` / `src/Account.jsx` | 界面。 |
+| `src/App.jsx` | 页面状态：登录、读取、保存、删除。 |
+| `src/DateNav.jsx` / `src/ExpenseMap.jsx` / `src/ExpenseForm.jsx` / `src/ExpenseDetails.jsx` / `src/Account.jsx` | 界面组件。 |
+| `src/format.js` | 界面上的日期和金额格式。 |
 | `supabase/migrations/` | 数据库结构：`expenses` 表、owner index、最小 grants、RLS policies。 |
 
 ## 第一次配置 Supabase
