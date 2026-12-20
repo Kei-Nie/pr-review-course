@@ -229,7 +229,7 @@ export default function App() {
     setPending(true)
     setStorageError('')
     try {
-      await deleteStoredExpense(userId, id)
+      await deleteStoredExpense(id)
       updateLedger((previous) => removeExpense(previous, id))
       sheetTrigger.current = addButton.current
       setSheet(null)
