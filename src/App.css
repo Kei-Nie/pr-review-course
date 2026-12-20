@@ -369,6 +369,7 @@ body:has(.sheet[open]) { overflow: hidden; }
 .detail-category { color: var(--muted); font-size: 14px; }
 .detail-note { white-space: pre-wrap; overflow-wrap: anywhere; border-top: 1px solid var(--line); padding-top: 12px; }
 .storage-error { margin: 0 0 12px; }
+.secondary-button,
 .delete-button {
   justify-self: start;
   min-height: 44px;
@@ -379,6 +380,7 @@ body:has(.sheet[open]) { overflow: hidden; }
   color: var(--accent);
   font-size: 14px;
 }
+.secondary-button { color: var(--ink); }
 
 @media (max-width: 360px) {
   .category-option span { padding-inline: 5px; font-size: 12px; }
@@ -386,6 +388,7 @@ body:has(.sheet[open]) { overflow: hidden; }
 
 @media (hover: hover) {
   .primary-button:hover { background: var(--accent-hover); }
+  .secondary-button:hover,
   .delete-button:hover { background: #fbf4e9; }
   .account-button:not(:disabled):hover { background: #f2e6d6; }
   .icon-button:not(:disabled):hover { background: #f2e6d6; }
