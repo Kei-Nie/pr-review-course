@@ -23,6 +23,22 @@ export function shiftDay(date, offset) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset)
 }
 
+// 某天所在月份的 1 号，"YYYY-MM-01"，和汇总视图的 month 列一致
+export function monthKey(date) {
+  return dateKey(new Date(date.getFullYear(), date.getMonth(), 1))
+}
+
+// 汇总视图的行 → [{ category, cents }]，按金额从大到小；未知分类丢弃
+export function fromMonthlyRows(rows) {
+  if (!Array.isArray(rows)) return []
+  return rows
+    .flatMap((row) => {
+      const category = categories.find(({ code }) => code === row?.category)
+      return category && Number.isSafeInteger(row.cents) ? [{ category, cents: row.cents }] : []
+    })
+    .sort((a, b) => b.cents - a.cents)
+}
+
 // 兼容旧版本 localStorage 里不补零的日期（例如 "2026-1-5"）
 export function normalizeDay(day) {
   const match = typeof day === 'string' && /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(day)

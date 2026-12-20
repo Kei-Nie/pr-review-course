@@ -1,6 +1,6 @@
 // Spendary 和 Supabase expenses 表之间的读写。纯逻辑都在 ledger.js 里。
 // 只用 publishable key + 当前登录会话；能访问哪些行由数据库的 RLS 决定。
-import { fromRow, fromRows, parseStoredExpenses, toRow } from './ledger.js'
+import { fromMonthlyRows, fromRow, fromRows, parseStoredExpenses, toRow } from './ledger.js'
 import { supabase } from './supabase.js'
 
 const table = 'expenses'
@@ -28,6 +28,16 @@ export async function fetchExpenses(userId) {
     .order('created_at')
     .order('id'))
   return fromRows(rows)
+}
+
+// 本月各分类合计（来自 expense_monthly_totals 视图）
+export async function fetchMonthlyTotals(userId, month) {
+  const rows = check(await supabase
+    .from('expense_monthly_totals')
+    .select('category, cents')
+    .eq('owner_id', userId)
+    .eq('month', month))
+  return fromMonthlyRows(rows)
 }
 
 export async function insertExpense(userId, expense) {

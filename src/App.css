@@ -365,6 +365,8 @@ body:has(.sheet[open]) { overflow: hidden; }
   font-size: 16px;
 }
 
+.monthly-totals { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+
 .expense-details { display: grid; gap: 12px; padding-bottom: 8px; }
 .detail-category { color: var(--muted); font-size: 14px; }
 .detail-note { white-space: pre-wrap; overflow-wrap: anywhere; border-top: 1px solid var(--line); padding-top: 12px; }
