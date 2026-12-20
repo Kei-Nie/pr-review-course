@@ -26,46 +26,49 @@ const shopping = findCategory('购物')
 const make = (id, day, cents, category = food, note = '') => ({ id, day, cents, category, note })
 
 describe('R1 金额输入', () => {
+  const ok = (cents) => ({ cents, error: null })
+  const bad = (error) => ({ cents: null, error })
+
   test('R1 金额：合法金额被接受并换算成分', () => {
-    expect(parseAmount('4.50')).toBe(450)
-    expect(parseAmount('18')).toBe(1800)
-    expect(parseAmount('.5')).toBe(50)
-    expect(parseAmount('0.01')).toBe(1)
-    expect(parseAmount('19.99')).toBe(1999)
+    expect(parseAmount('4.50')).toEqual(ok(450))
+    expect(parseAmount('18')).toEqual(ok(1800))
+    expect(parseAmount('.5')).toEqual(ok(50))
+    expect(parseAmount('0.01')).toEqual(ok(1))
+    expect(parseAmount('19.99')).toEqual(ok(1999))
   })
 
   test('R1 金额：前后空格被去掉后仍按合法金额换算', () => {
-    expect(parseAmount('  72.00 ')).toBe(7200)
+    expect(parseAmount('  72.00 ')).toEqual(ok(7200))
   })
 
-  test('R1 金额：拒绝空白', () => {
-    expect(parseAmount('')).toBeNull()
-    expect(parseAmount('   ')).toBeNull()
+  test('R1 金额：空白返回 empty', () => {
+    expect(parseAmount('')).toEqual(bad('empty'))
+    expect(parseAmount('   ')).toEqual(bad('empty'))
   })
 
-  test('R1 金额：拒绝 0', () => {
-    expect(parseAmount('0')).toBeNull()
-    expect(parseAmount('0.00')).toBeNull()
-    expect(parseAmount('.0')).toBeNull()
+  test('R1 金额：0 返回 zero', () => {
+    expect(parseAmount('0')).toEqual(bad('zero'))
+    expect(parseAmount('0.00')).toEqual(bad('zero'))
+    expect(parseAmount('.0')).toEqual(bad('zero'))
   })
 
-  test('R1 金额：拒绝负数', () => {
-    expect(parseAmount('-5')).toBeNull()
-    expect(parseAmount('-0.5')).toBeNull()
+  test('R1 金额：负数返回 format', () => {
+    expect(parseAmount('-5')).toEqual(bad('format'))
+    expect(parseAmount('-0.5')).toEqual(bad('format'))
   })
 
-  test('R1 金额：拒绝非数字', () => {
-    expect(parseAmount('abc')).toBeNull()
-    expect(parseAmount('12abc')).toBeNull()
-    expect(parseAmount('1e3')).toBeNull()
-    expect(parseAmount('NaN')).toBeNull()
-    expect(parseAmount('Infinity')).toBeNull()
-    expect(parseAmount('1.2.3')).toBeNull()
+  test('R1 金额：非数字返回 format', () => {
+    expect(parseAmount('abc')).toEqual(bad('format'))
+    expect(parseAmount('12abc')).toEqual(bad('format'))
+    expect(parseAmount('1e3')).toEqual(bad('format'))
+    expect(parseAmount('NaN')).toEqual(bad('format'))
+    expect(parseAmount('Infinity')).toEqual(bad('format'))
+    expect(parseAmount('1.2.3')).toEqual(bad('format'))
   })
 
-  test('R1 金额：拒绝超过两位小数', () => {
-    expect(parseAmount('4.505')).toBeNull()
-    expect(parseAmount('0.001')).toBeNull()
+  test('R1 金额：超过两位小数返回 format', () => {
+    expect(parseAmount('4.505')).toEqual(bad('format'))
+    expect(parseAmount('0.001')).toEqual(bad('format'))
   })
 })
 
