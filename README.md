@@ -10,7 +10,7 @@
 | `src/expenseStore.js` | 读写 Supabase `expenses` 表，以及把旧版 localStorage 记录迁移到云端。 |
 | `src/useSession.js` | 当前 Supabase 登录会话。 |
 | `src/App.jsx` / `src/Account.jsx` | 界面。 |
-| `supabase/migrations/` | 数据库结构：`expenses` 表、owner index、最小 grants、RLS policies。 |
+| `supabase/migrations/` | 数据库结构：`expenses` 表、owner index、最小 grants、RLS policies；`20261220000000_allow_expense_update.sql` 开放修改自己的消费。 |
 
 ## 第一次配置 Supabase
 

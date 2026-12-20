@@ -43,6 +43,22 @@ export async function insertExpense(userId, expense) {
   return saved
 }
 
+export async function updateExpense(userId, expense) {
+  const token = await accessTokenFor(userId)
+  const { id, ...changes } = toRow(expense)
+  const row = check(await supabase
+    .from(table)
+    .update(changes)
+    .eq('owner_id', userId)
+    .eq('id', id)
+    .select(columns)
+    .setHeader('Authorization', `Bearer ${token}`)
+    .single())
+  const saved = fromRow(row)
+  if (!saved) throw new Error('Unexpected row returned from Supabase')
+  return saved
+}
+
 export async function deleteExpense(userId, id) {
   check(await supabase.from(table).delete().eq('owner_id', userId).eq('id', id))
 }

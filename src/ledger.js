@@ -49,6 +49,11 @@ export function addExpense(expenses, expense) {
   return [...expenses, expense]
 }
 
+// 用修改后的记录替换同 id 的那一笔，其他记录和顺序不变
+export function replaceExpense(expenses, updated) {
+  return expenses.map((expense) => expense.id === updated.id ? updated : expense)
+}
+
 export function removeExpense(expenses, id) {
   return expenses.filter((expense) => expense.id !== id)
 }
