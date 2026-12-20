@@ -61,6 +61,14 @@ export function totalCents(expenses) {
   return expenses.reduce((sum, expense) => sum + expense.cents, 0)
 }
 
+// 导出 CSV：日期、分类、金额（元）、备注，最后一行是合计。按日期排序，不修改传入的数组。
+export function toCsv(expenses) {
+  const sorted = [...expenses].sort((a, b) => a.day.localeCompare(b.day))
+  const lines = sorted.map((expense) => [expense.day, expense.category.name, (expense.cents / 100).toFixed(2), expense.note].join(','))
+  const total = sorted.reduce((sum, expense) => sum + expense.cents / 100, 0)
+  return ['日期,分类,金额,备注', ...lines, `合计,,${total},`].join('\n')
+}
+
 // 校验并还原一条消费；坏数据返回 null
 export function toExpense(value) {
   const category = findCategory(value?.category?.name ?? value?.category)

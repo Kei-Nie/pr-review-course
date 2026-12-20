@@ -14,6 +14,7 @@ import {
   parseStoredExpenses,
   removeExpense,
   shiftDay,
+  toCsv,
   toExpense,
   toRow,
   totalCents,
@@ -262,5 +263,32 @@ describe('R6 保存与读取', () => {
     const withLongNote = make('7a1c2d3e-0000-4000-8000-000000000002', '2026-12-10', 1800, transport, '旧备注'.repeat(200))
     const migrated = parseStoredExpenses(JSON.stringify([expense, withLongNote]))
     expect(fromRows(migrated.map(toRow))).toEqual([expense, withLongNote])
+  })
+})
+
+describe('R8 导出 CSV', () => {
+  test('R8 导出：表头、按日期排序、金额保留两位小数', () => {
+    const list = [make('b', '2026-12-02', 1800, transport, '地铁'), make('a', '2026-12-01', 450, food, '早饭')]
+    expect(toCsv(list).split('\n').slice(0, 3)).toEqual([
+      '日期,分类,金额,备注',
+      '2026-12-01,餐饮,4.50,早饭',
+      '2026-12-02,交通,18.00,地铁',
+    ])
+  })
+
+  test('R8 导出：最后一行是合计', () => {
+    const list = [make('a', '2026-12-01', 450), make('b', '2026-12-01', 1800)]
+    expect(toCsv(list).split('\n').at(-1)).toBe('合计,,22.5,')
+  })
+
+  test('R8 导出：没有消费时只有表头和 0 合计', () => {
+    expect(toCsv([])).toBe('日期,分类,金额,备注\n合计,,0,')
+  })
+
+  test('R8 导出：不修改传入的数组', () => {
+    const list = [make('b', '2026-12-02', 1), make('a', '2026-12-01', 2)]
+    const copy = [...list]
+    toCsv(list)
+    expect(list).toEqual(copy)
   })
 })
