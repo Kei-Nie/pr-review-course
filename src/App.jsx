@@ -119,7 +119,6 @@ export default function App() {
   const addButton = useRef(null)
   const sheetTrigger = useRef(null)
   const newDot = useRef(null)
-  const mutationCount = useRef(0)
 
   const ownLedger = userId !== null && ledger.userId === userId
   const expenses = ownLedger ? ledger.expenses : []
@@ -144,7 +143,6 @@ export default function App() {
   useEffect(() => {
     if (!userId) return
     let cancelled = false
-    const mutationsAtStart = mutationCount.current
 
     async function load() {
       let migrationError = ''
@@ -155,7 +153,7 @@ export default function App() {
       }
       try {
         const loaded = await fetchExpenses(userId)
-        if (cancelled || mutationCount.current !== mutationsAtStart) return
+        if (cancelled) return
         setLedger({ userId, status: 'ready', expenses: loaded, error: migrationError })
       } catch {
         if (cancelled) return
@@ -196,7 +194,6 @@ export default function App() {
   }
 
   function updateLedger(update) {
-    mutationCount.current += 1
     setLedger((previous) => previous.userId === userId ? { ...previous, expenses: update(previous.expenses) } : previous)
   }
 
