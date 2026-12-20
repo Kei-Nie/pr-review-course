@@ -9,6 +9,7 @@ import {
   findCategory,
   fromRow,
   fromRows,
+  newExpenseId,
   normalizeDay,
   parseAmount,
   parseStoredExpenses,
@@ -262,5 +263,24 @@ describe('R6 保存与读取', () => {
     const withLongNote = make('7a1c2d3e-0000-4000-8000-000000000002', '2026-12-10', 1800, transport, '旧备注'.repeat(200))
     const migrated = parseStoredExpenses(JSON.stringify([expense, withLongNote]))
     expect(fromRows(migrated.map(toRow))).toEqual([expense, withLongNote])
+  })
+})
+
+describe('R2 新记录 id', () => {
+  test('R2 id：不依赖 crypto.randomUUID，旧浏览器也能生成', () => {
+    const id = newExpenseId(1_766_000_000_000, () => 0.123456789)
+    expect(typeof id).toBe('string')
+    expect(id).toMatch(/^[0-9a-z]+-[0-9a-z]+$/)
+  })
+
+  test('R2 id：连续生成不重复', () => {
+    const ids = new Set(Array.from({ length: 1000 }, () => newExpenseId()))
+    expect(ids.size).toBe(1000)
+  })
+
+  test('R2 id：生成的记录能通过校验并转成数据库行', () => {
+    const expense = make(newExpenseId(), '2026-12-10', 450)
+    expect(toExpense(expense)).toEqual(expense)
+    expect(toRow(expense).id).toBe(expense.id)
   })
 })

@@ -41,6 +41,10 @@ export function parseAmount(input) {
   return cents > 0 ? cents : null
 }
 
+export function newExpenseId(now = Date.now(), random = Math.random) {
+  return now.toString(36) + '-' + random().toString(36).slice(2, 10)
+}
+
 export function findCategory(name) {
   return categories.find((category) => category.name === name) ?? null
 }

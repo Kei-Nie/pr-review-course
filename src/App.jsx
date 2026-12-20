@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Account from './Account.jsx'
 import Sheet from './Sheet.jsx'
 import { deleteExpense as deleteStoredExpense, fetchExpenses, insertExpense, migrateLocalExpenses } from './expenseStore.js'
-import { addExpense, categories, dateKey, expensesOn, maxNoteLength, parseAmount, removeExpense, shiftDay, totalCents } from './ledger.js'
+import { addExpense, categories, dateKey, expensesOn, maxNoteLength, parseAmount, newExpenseId, removeExpense, shiftDay, totalCents } from './ledger.js'
 import { supabase } from './supabase.js'
 import { useSession } from './useSession.js'
 import './App.css'
@@ -209,7 +209,7 @@ export default function App() {
     setPending(true)
     setStorageError('')
     try {
-      const saved = await insertExpense(userId, { ...values, day: selectedKey, id: crypto.randomUUID() })
+      const saved = await insertExpense(userId, { ...values, day: selectedKey, id: newExpenseId() })
       updateLedger((previous) => addExpense(previous, saved))
       newDot.current = saved.id
       setSheet(null)
