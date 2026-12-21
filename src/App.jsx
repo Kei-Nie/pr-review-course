@@ -27,7 +27,7 @@ function ExpenseForm({ onSave, onDismiss, storageError, pending }) {
     if (pending) return
     const cents = parseAmount(amount)
     if (cents === null) {
-      setError('请输入大于 0 的金额，最多 7 位整数和 2 位小数。')
+      setError('请输入金额，最多 7 位整数和 2 位小数；退款在前面加负号，例如 -35。')
       amountRef.current.focus()
       return
     }
@@ -48,7 +48,7 @@ function ExpenseForm({ onSave, onDismiss, storageError, pending }) {
               required
               inputMode="decimal"
               autoComplete="off"
-              placeholder="0.00"
+              placeholder="0.00（退款填 -35）"
               value={amount}
               aria-invalid={Boolean(error)}
               aria-describedby={error ? 'amount-error' : undefined}
