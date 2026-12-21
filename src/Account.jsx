@@ -127,6 +127,12 @@ function SignedInAccount({ email, onDismiss }) {
         setError('退出登录失败，请稍后重试。')
         return
       }
+      // 共用电脑时，退出后不在这个浏览器里留下任何 Spendary 数据
+      try {
+        window.localStorage.clear()
+      } catch {
+        // 浏览器禁止访问存储时没什么可清的
+      }
       onDismiss()
     } catch {
       setError('退出登录失败，请检查网络后重试。')
