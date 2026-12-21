@@ -19,11 +19,11 @@
    - 打开 **SQL Editor**，粘贴 `supabase/migrations/20261211000000_create_expenses.sql` 全文并运行；或者
    - 用 Supabase CLI：`supabase link --project-ref <你的 project ref>`，再 `supabase db push`。
 3. 打开 **Advisors → Security Advisor**，确认 `public.expenses` 没有 “RLS disabled” 一类的警告。
-4. 本地开发：在项目根目录新建 `.env.local`（已被 `.gitignore` 忽略）：
+4. 本地开发：在项目根目录新建 `.env.local`（已被 `.gitignore` 忽略）。key 填 Supabase dashboard 里 **Project Settings → API Keys** 的 publishable key：
 
    ```
    VITE_SUPABASE_URL=https://<project-ref>.supabase.co
-   VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   VITE_SUPABASE_KEY=sb_publishable_...
    ```
 
 5. GitHub Pages：在仓库 **Settings → Secrets and variables → Actions → Variables** 中设置同名的两个变量。
