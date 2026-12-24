@@ -33,12 +33,12 @@ export function normalizeDay(day) {
   return dateKey(date)
 }
 
-// 金额输入 → 分；不合法时返回 null
+// 金额输入 → 分；不合法时返回 null。前面带负号表示退款（例如 "-35"）。
 export function parseAmount(input) {
   const normalized = String(input).normalize('NFKC').trim().replace(',', '.')
-  if (!/^(?:\d{1,7}(?:\.\d{1,2})?|\.\d{1,2})$/.test(normalized)) return null
+  if (!/^-?(?:\d{1,7}(?:\.\d{1,2})?|\.\d{1,2})$/.test(normalized)) return null
   const cents = Math.round(Number(normalized) * 100)
-  return cents > 0 ? cents : null
+  return cents !== 0 ? cents : null
 }
 
 export function findCategory(name) {

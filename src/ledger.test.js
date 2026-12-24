@@ -49,9 +49,20 @@ describe('R1 金额输入', () => {
     expect(parseAmount('.0')).toBeNull()
   })
 
-  test('R1 金额：拒绝负数', () => {
-    expect(parseAmount('-5')).toBeNull()
-    expect(parseAmount('-0.5')).toBeNull()
+  test('R1 金额：负数表示退款', () => {
+    expect(parseAmount('-5')).toBe(-500)
+    expect(parseAmount('-0.5')).toBe(-50)
+    expect(parseAmount(' -19.99 ')).toBe(-1999)
+  })
+
+  test('R1 金额：拒绝负 0 和只有负号', () => {
+    expect(parseAmount('-0')).toBeNull()
+    expect(parseAmount('-')).toBeNull()
+    expect(parseAmount('--5')).toBeNull()
+  })
+
+  test('R4 总额：退款抵扣当日总额', () => {
+    expect(totalCents([make('a', '2026-12-10', 3500), make('b', '2026-12-10', -1200)])).toBe(2300)
   })
 
   test('R1 金额：拒绝非数字', () => {
