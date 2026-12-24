@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest'
 import {
   addExpense,
   categories,
+  dailyTotalCents,
   dateKey,
   expensesOn,
   findCategory,
@@ -127,6 +128,12 @@ describe('R4 今天的总额', () => {
     const daily = expensesOn(expenses, today)
     expect(daily.map((expense) => expense.id)).toEqual(['a', 'b', 'c'])
     expect(totalCents(expensesOn(expenses, '2026-12-09'))).toBe(10000)
+  })
+
+  test('R4 总额：dailyTotalCents 等于当天记录相加', () => {
+    expect(dailyTotalCents(expenses, today)).toBe(9450)
+    expect(dailyTotalCents(expenses, '2026-12-09')).toBe(10000)
+    expect(dailyTotalCents(expenses, '2026-01-01')).toBe(0)
   })
 
   test('R4 总额：没有消费时为 0', () => {

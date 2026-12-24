@@ -61,6 +61,11 @@ export function totalCents(expenses) {
   return expenses.reduce((sum, expense) => sum + expense.cents, 0)
 }
 
+// 某一天的总额（分）。界面上的「今日总额 / 当日总额」用它
+export function dailyTotalCents(expenses, day) {
+  return totalCents(expensesOn(expenses, day))
+}
+
 // 校验并还原一条消费；坏数据返回 null
 export function toExpense(value) {
   const category = findCategory(value?.category?.name ?? value?.category)

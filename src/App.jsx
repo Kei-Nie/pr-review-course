@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Account from './Account.jsx'
 import Sheet from './Sheet.jsx'
 import { deleteExpense as deleteStoredExpense, fetchExpenses, insertExpense, migrateLocalExpenses } from './expenseStore.js'
-import { addExpense, categories, dateKey, expensesOn, maxNoteLength, parseAmount, removeExpense, shiftDay, totalCents } from './ledger.js'
+import { addExpense, categories, dailyTotalCents, dateKey, expensesOn, maxNoteLength, parseAmount, removeExpense, shiftDay } from './ledger.js'
 import { supabase } from './supabase.js'
 import { useSession } from './useSession.js'
 import './App.css'
@@ -127,7 +127,7 @@ export default function App() {
   const selectedKey = dateKey(selectedDay)
   const isToday = selectedKey === dateKey(today)
   const dailyExpenses = expensesOn(expenses, selectedKey)
-  const total = totalCents(dailyExpenses)
+  const total = dailyTotalCents(expenses, selectedKey)
 
   useEffect(() => {
     const syncToday = () => setToday(new Date())
