@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import Account from './Account.jsx'
 import Sheet from './Sheet.jsx'
-import { deleteExpense as deleteStoredExpense, fetchExpenses, insertExpense, migrateLocalExpenses } from './expenseStore.js'
-import { addExpense, categories, dateKey, expensesOn, maxNoteLength, parseAmount, removeExpense, shiftDay, totalCents } from './ledger.js'
+import { deleteExpense as deleteStoredExpense, fetchExpenses, insertExpense, migrateLocalExpenses, updateExpense } from './expenseStore.js'
+import { addExpense, categories, dateKey, expensesOn, maxNoteLength, parseAmount, removeExpense, replaceExpense, shiftDay, totalCents } from './ledger.js'
 import { supabase } from './supabase.js'
 import { useSession } from './useSession.js'
 import './App.css'
@@ -15,10 +15,10 @@ function formatMoney(cents) {
   return moneyFormat.format(cents / 100)
 }
 
-function ExpenseForm({ onSave, onDismiss, storageError, pending }) {
-  const [amount, setAmount] = useState('')
-  const [category, setCategory] = useState(categories.at(-1))
-  const [note, setNote] = useState('')
+function ExpenseForm({ initial, onSave, onDismiss, storageError, pending }) {
+  const [amount, setAmount] = useState(initial ? (initial.cents / 100).toFixed(2) : '')
+  const [category, setCategory] = useState(() => categories.find((option) => option.code === initial?.category.code) ?? categories.at(-1))
+  const [note, setNote] = useState(initial?.note ?? '')
   const [error, setError] = useState('')
   const amountRef = useRef(null)
 
@@ -36,7 +36,7 @@ function ExpenseForm({ onSave, onDismiss, storageError, pending }) {
   }
 
   return (
-    <Sheet title="记一笔" onDismiss={onDismiss} initialFocusRef={amountRef} error={storageError}>
+    <Sheet title={initial ? '修改消费' : '记一笔'} onDismiss={onDismiss} initialFocusRef={amountRef} error={storageError}>
       <form className="expense-form" noValidate onSubmit={handleSubmit}>
         <div>
           <label className="field-label" htmlFor="amount">金额</label>
@@ -80,19 +80,20 @@ function ExpenseForm({ onSave, onDismiss, storageError, pending }) {
           <label className="field-label" htmlFor="note">备注 <span className="optional">选填</span></label>
           <textarea id="note" rows="2" maxLength={maxNoteLength} value={note} onChange={(event) => setNote(event.target.value)} />
         </div>
-        <button className="primary-button" type="submit" disabled={pending}>{pending ? '正在保存…' : '保存消费'}</button>
+        <button className="primary-button" type="submit" disabled={pending}>{pending ? '正在保存…' : initial ? '保存修改' : '保存消费'}</button>
       </form>
     </Sheet>
   )
 }
 
-function ExpenseDetails({ expense, onDismiss, onDelete, storageError, pending }) {
+function ExpenseDetails({ expense, onDismiss, onEdit, onDelete, storageError, pending }) {
   return (
     <Sheet title="消费详情" onDismiss={onDismiss} error={storageError}>
       <div className="expense-details">
         <div className="detail-amount">{formatMoney(expense.cents)}</div>
         <div className="detail-category"><i className={'category-color ' + expense.category.color} />{expense.category.name}</div>
         {expense.note && <p className="detail-note">{expense.note}</p>}
+        <button type="button" className="secondary-button" disabled={pending} onClick={() => onEdit(expense)}>修改</button>
         <button type="button" className="delete-button" disabled={pending} onClick={() => onDelete(expense.id)}>{pending ? '正在删除…' : '删除消费'}</button>
       </div>
     </Sheet>
@@ -215,6 +216,26 @@ export default function App() {
       setSheet(null)
     } catch {
       setStorageError('保存到云端失败，请检查网络后重试。')
+    } finally {
+      setPending(false)
+    }
+  }
+
+  async function editExpense(values) {
+    if (pending || sheet?.type !== 'edit') return
+    if (!userId) {
+      setStorageError('登录已失效，请重新登录后再保存。')
+      return
+    }
+    setPending(true)
+    setStorageError('')
+    try {
+      const saved = await updateExpense(userId, { ...sheet.expense, ...values })
+      updateLedger((previous) => replaceExpense(previous, saved))
+      newDot.current = saved.id
+      setSheet(null)
+    } catch {
+      setStorageError('保存修改失败，请检查网络后重试。')
     } finally {
       setPending(false)
     }
@@ -343,7 +364,8 @@ export default function App() {
       </main>
 
       {sheet?.type === 'add' && <ExpenseForm onSave={saveExpense} onDismiss={dismissSheet} storageError={storageError} pending={pending} />}
-      {sheet?.type === 'details' && <ExpenseDetails expense={sheet.expense} onDismiss={dismissSheet} onDelete={deleteExpense} storageError={storageError} pending={pending} />}
+      {sheet?.type === 'details' && <ExpenseDetails expense={sheet.expense} onDismiss={dismissSheet} onEdit={(expense) => { setStorageError(''); setSheet({ type: 'edit', expense }) }} onDelete={deleteExpense} storageError={storageError} pending={pending} />}
+      {sheet?.type === 'edit' && <ExpenseForm initial={sheet.expense} onSave={editExpense} onDismiss={dismissSheet} storageError={storageError} pending={pending} />}
     </div>
   )
 }
