@@ -13,6 +13,7 @@ import {
   parseAmount,
   parseStoredExpenses,
   removeExpense,
+  replaceExpense,
   shiftDay,
   toExpense,
   toRow,
@@ -262,5 +263,24 @@ describe('R6 保存与读取', () => {
     const withLongNote = make('7a1c2d3e-0000-4000-8000-000000000002', '2026-12-10', 1800, transport, '旧备注'.repeat(200))
     const migrated = parseStoredExpenses(JSON.stringify([expense, withLongNote]))
     expect(fromRows(migrated.map(toRow))).toEqual([expense, withLongNote])
+  })
+})
+
+describe('R7 修改', () => {
+  const list = [make('a', '2026-12-01', 450), make('b', '2026-12-01', 1800), make('c', '2026-12-02', 7200)]
+
+  test('R7 修改：只替换同 id 的那一笔，顺序和其他记录不变', () => {
+    const updated = make('b', '2026-12-01', 2000, shopping, '换成购物')
+    expect(replaceExpense(list, updated)).toEqual([list[0], updated, list[2]])
+  })
+
+  test('R7 修改：不修改原数组', () => {
+    const copy = [...list]
+    replaceExpense(list, make('a', '2026-12-01', 1))
+    expect(list).toEqual(copy)
+  })
+
+  test('R7 修改：id 不存在时什么都不变', () => {
+    expect(replaceExpense(list, make('z', '2026-12-01', 1))).toEqual(list)
   })
 })
