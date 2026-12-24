@@ -43,8 +43,8 @@ export async function insertExpense(userId, expense) {
   return saved
 }
 
-export async function deleteExpense(userId, id) {
-  check(await supabase.from(table).delete().eq('owner_id', userId).eq('id', id))
+export async function deleteExpense(id) {
+  check(await supabase.from(table).delete().eq('id', id))
 }
 
 // 第一次进入云端版本时，把这个浏览器里旧的 localStorage 记录搬到当前账号名下。
