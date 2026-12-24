@@ -226,17 +226,15 @@ export default function App() {
       setStorageError('登录已失效，请重新登录后再删除。')
       return
     }
-    setPending(true)
     setStorageError('')
+    // 先在界面上移除并关闭详情，点了立刻生效；云端删除在后台完成
+    updateLedger((previous) => removeExpense(previous, id))
+    sheetTrigger.current = addButton.current
+    setSheet(null)
     try {
       await deleteStoredExpense(userId, id)
-      updateLedger((previous) => removeExpense(previous, id))
-      sheetTrigger.current = addButton.current
-      setSheet(null)
     } catch {
       setStorageError('从云端删除失败，请检查网络后重试。')
-    } finally {
-      setPending(false)
     }
   }
 
