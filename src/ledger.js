@@ -61,6 +61,25 @@ export function totalCents(expenses) {
   return expenses.reduce((sum, expense) => sum + expense.cents, 0)
 }
 
+// 分 → "12.34"：全程用整数，不经过浮点
+function yuan(cents) {
+  return `${Math.floor(cents / 100)}.${pad(cents % 100)}`
+}
+
+// CSV 单元格：= + - @ 开头时前面加 '，防止表格软件把备注当公式执行；
+// 含逗号、引号或换行时整格加引号，引号写两遍
+function csvCell(value) {
+  const text = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text
+}
+
+// 导出 CSV：日期、分类、金额（元）、备注，最后一行是合计。按日期排序，不修改传入的数组。
+export function toCsv(expenses) {
+  const sorted = [...expenses].sort((a, b) => a.day.localeCompare(b.day))
+  const lines = sorted.map((expense) => [expense.day, expense.category.name, yuan(expense.cents), csvCell(expense.note)].join(','))
+  return ['日期,分类,金额,备注', ...lines, `合计,,${yuan(totalCents(sorted))},`].join('\n')
+}
+
 // 校验并还原一条消费；坏数据返回 null
 export function toExpense(value) {
   const category = findCategory(value?.category?.name ?? value?.category)

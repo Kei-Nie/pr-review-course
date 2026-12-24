@@ -14,6 +14,7 @@ import {
   parseStoredExpenses,
   removeExpense,
   shiftDay,
+  toCsv,
   toExpense,
   toRow,
   totalCents,
@@ -262,5 +263,46 @@ describe('R6 保存与读取', () => {
     const withLongNote = make('7a1c2d3e-0000-4000-8000-000000000002', '2026-12-10', 1800, transport, '旧备注'.repeat(200))
     const migrated = parseStoredExpenses(JSON.stringify([expense, withLongNote]))
     expect(fromRows(migrated.map(toRow))).toEqual([expense, withLongNote])
+  })
+})
+
+describe('R8 导出 CSV', () => {
+  test('R8 导出：表头、按日期排序、金额保留两位小数', () => {
+    const list = [make('b', '2026-12-02', 1800, transport, '地铁'), make('a', '2026-12-01', 450, food, '早饭')]
+    expect(toCsv(list).split('\n').slice(0, 3)).toEqual([
+      '日期,分类,金额,备注',
+      '2026-12-01,餐饮,4.50,早饭',
+      '2026-12-02,交通,18.00,地铁',
+    ])
+  })
+
+  test('R8 导出：合计用整数分相加，0.10 + 0.20 = 0.30', () => {
+    const list = [make('a', '2026-12-01', 10), make('b', '2026-12-01', 20)]
+    expect(toCsv(list).split('\n').at(-1)).toBe('合计,,0.30,')
+  })
+
+  test('R8 导出：金额上限也能精确导出', () => {
+    expect(toCsv([make('a', '2026-12-01', 99_999_999_999)]).split('\n')[1]).toBe('2026-12-01,餐饮,999999999.99,')
+  })
+
+  test('R8 导出：备注里的逗号、引号和换行不会打乱列', () => {
+    const line = toCsv([make('a', '2026-12-01', 100, food, '咖啡, "大杯"\n续杯')]).split('\n').slice(1, -1).join('\n')
+    expect(line).toBe('2026-12-01,餐饮,1.00,"咖啡, ""大杯""\n续杯"')
+  })
+
+  test('R8 导出：以 = + - @ 开头的备注不会被当成公式', () => {
+    const rows = ['=1+1', '+86', '-5', '@sum'].map((note) => toCsv([make('a', '2026-12-01', 100, food, note)]).split('\n')[1])
+    expect(rows.map((row) => row.split(',').at(-1))).toEqual(["'=1+1", "'+86", "'-5", "'@sum"])
+  })
+
+  test('R8 导出：没有消费时只有表头和 0.00 合计', () => {
+    expect(toCsv([])).toBe('日期,分类,金额,备注\n合计,,0.00,')
+  })
+
+  test('R8 导出：不修改传入的数组', () => {
+    const list = [make('b', '2026-12-02', 1), make('a', '2026-12-01', 2)]
+    const copy = [...list]
+    toCsv(list)
+    expect(list).toEqual(copy)
   })
 })
