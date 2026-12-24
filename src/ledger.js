@@ -95,7 +95,7 @@ export function parseStoredExpenses(json) {
 
 // App 里的消费 ⇄ expenses 表里的一行
 export function toRow(expense) {
-  return { id: expense.id, expense_date: expense.day, cents: expense.cents, category: expense.category.code, note: expense.note }
+  return { id: expense.id, expense_date: expense.day, cents: expense.cents, category: expense.category.code, note: expense.note === '' ? null : expense.note }
 }
 
 export function fromRow(row) {

@@ -189,6 +189,12 @@ describe('R6 保存与读取', () => {
     expect(codes.map((category) => fromRow({ ...toRow(expense), category }).category)).toEqual(categories)
   })
 
+  test('R6 保存与读取：空备注存成 null，读回来还是空字符串', () => {
+    const row = toRow({ ...expense, note: '' })
+    expect(row.note).toBeNull()
+    expect(fromRow(row)).toEqual({ ...expense, note: '' })
+  })
+
   test('R6 保存与读取：读取线上表的金额上限和空备注', () => {
     const cents = 99_999_999_999
     expect(fromRow({ ...toRow(expense), cents, note: null })).toEqual({ ...expense, cents, note: '' })
