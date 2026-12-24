@@ -49,6 +49,7 @@ export async function deleteExpense(userId, id) {
 
 // 第一次进入云端版本时，把这个浏览器里旧的 localStorage 记录搬到当前账号名下。
 // 只有云端写入成功后才删除浏览器副本；按 id 去重，重复执行也不会多出记录。
+// 每行显式带上 owner_id = 当前账号：和令牌里的账号一致，数据库策略也会再核对一次。
 export async function migrateLocalExpenses(userId) {
   let saved
   try {
@@ -62,7 +63,7 @@ export async function migrateLocalExpenses(userId) {
   const token = await accessTokenFor(userId)
   check(await supabase
     .from(table)
-    .upsert(expenses.map(toRow), { onConflict: 'id', ignoreDuplicates: true, defaultToNull: false })
+    .upsert(expenses.map((expense) => ({ ...toRow(expense), owner_id: userId })), { onConflict: 'id', ignoreDuplicates: true, defaultToNull: false })
     .setHeader('Authorization', `Bearer ${token}`))
 
   try {
