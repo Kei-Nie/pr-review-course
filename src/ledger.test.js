@@ -34,6 +34,11 @@ describe('R1 金额输入', () => {
     expect(parseAmount('19.99')).toBe(1999)
   })
 
+  test('R1 金额：中文逗号也当作小数点', () => {
+    expect(parseAmount('12，5')).toBe(1250)
+    expect(parseAmount('12,5')).toBe(1250)
+  })
+
   test('R1 金额：前后空格被去掉后仍按合法金额换算', () => {
     expect(parseAmount('  72.00 ')).toBe(7200)
   })

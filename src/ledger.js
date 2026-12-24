@@ -35,7 +35,7 @@ export function normalizeDay(day) {
 
 // 金额输入 → 分；不合法时返回 null
 export function parseAmount(input) {
-  const normalized = String(input).normalize('NFKC').trim().replace(',', '.')
+  const normalized = String(input).trim().replace(/[,，]/, '.')
   if (!/^(?:\d{1,7}(?:\.\d{1,2})?|\.\d{1,2})$/.test(normalized)) return null
   const cents = Math.round(Number(normalized) * 100)
   return cents > 0 ? cents : null
