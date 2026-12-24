@@ -56,6 +56,11 @@ function ExpenseForm({ onSave, onDismiss, storageError, pending }) {
                 setAmount(event.target.value)
                 setError('')
               }}
+              onBlur={() => {
+                // 离开输入框时统一显示成两位小数（例如 12,5 → 12.50），保存前能看清实际金额
+                const cents = parseAmount(amount)
+                if (cents !== null) setAmount((cents / 100).toFixed(2))
+              }}
             />
           </div>
           {error && <p className="field-error" id="amount-error" role="alert">{error}</p>}
