@@ -178,6 +178,21 @@ export default function App() {
     return () => window.removeEventListener('focus', reload)
   }, [])
 
+  // 桌面端：键盘 ← → 切换前一天 / 后一天，和日期栏两侧的按钮一致
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      if (event.key === 'ArrowLeft') {
+        setChosenDay(shiftDay(selectedDay, -1))
+      } else if (event.key === 'ArrowRight' && !isToday) {
+        const nextDay = shiftDay(selectedDay, 1)
+        setChosenDay(dateKey(nextDay) === dateKey(today) ? null : nextDay)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [selectedDay, isToday, today])
+
   useEffect(() => {
     if (sheet) return
     if (newDot.current !== null) {
@@ -264,14 +279,14 @@ export default function App() {
       <main className="journal-layout">
         <section className="daily-panel" aria-labelledby="selected-date">
           <nav className="date-nav" aria-label="按天浏览">
-            <button type="button" className="icon-button" aria-label="前一天" onClick={() => setChosenDay(shiftDay(selectedDay, -1))}>
+            <button type="button" className="icon-button" aria-label="前一天" aria-keyshortcuts="ArrowLeft" onClick={() => setChosenDay(shiftDay(selectedDay, -1))}>
               <span className="chevron previous" aria-hidden="true" />
             </button>
             <div className="date-label">
               <h2 id="selected-date">{(selectedDay.getFullYear() === today.getFullYear() ? dateFormat : fullDateFormat).format(selectedDay)}</h2>
               {isToday ? <span>今天</span> : <button type="button" onClick={() => setChosenDay(null)}>回到今天</button>}
             </div>
-            <button type="button" className="icon-button" aria-label="后一天" disabled={isToday} onClick={() => {
+            <button type="button" className="icon-button" aria-label="后一天" aria-keyshortcuts="ArrowRight" disabled={isToday} onClick={() => {
               const nextDay = shiftDay(selectedDay, 1)
               setChosenDay(dateKey(nextDay) === dateKey(today) ? null : nextDay)
             }}>
