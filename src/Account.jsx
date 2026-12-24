@@ -58,7 +58,7 @@ function AuthForm({ onDismiss }) {
       const { data, error: authError } = isSignUp
         ? await supabase.auth.signUp({
             ...credentials,
-            options: { emailRedirectTo: new URL(import.meta.env.BASE_URL, window.location.origin).href },
+            options: { emailRedirectTo: window.location.origin },
           })
         : await supabase.auth.signInWithPassword(credentials)
 
