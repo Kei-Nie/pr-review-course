@@ -43,8 +43,10 @@ export async function insertExpense(userId, expense) {
   return saved
 }
 
+// 返回这次是否真的删掉了一行。0 行说明记录已经不在了（例如在另一台设备上删过）。
 export async function deleteExpense(userId, id) {
-  check(await supabase.from(table).delete().eq('owner_id', userId).eq('id', id))
+  const rows = check(await supabase.from(table).delete().eq('owner_id', userId).eq('id', id).select('id'))
+  return rows.length > 0
 }
 
 // 第一次进入云端版本时，把这个浏览器里旧的 localStorage 记录搬到当前账号名下。

@@ -229,8 +229,10 @@ export default function App() {
     setPending(true)
     setStorageError('')
     try {
-      await deleteStoredExpense(userId, id)
+      const deletedHere = await deleteStoredExpense(userId, id)
       updateLedger((previous) => removeExpense(previous, id))
+      // 别的设备已经删过：顺便重新读取一次，把那台设备上的其他改动也同步过来
+      if (!deletedHere) setReloadCount((count) => count + 1)
       sheetTrigger.current = addButton.current
       setSheet(null)
     } catch {
