@@ -33,12 +33,15 @@ export function normalizeDay(day) {
   return dateKey(date)
 }
 
-// 金额输入 → 分；不合法时返回 null
+// 金额输入 → { cents, error }。
+// 合法时 error 为 null；不合法时 cents 为 null，error 说明原因：
+// 'empty' 没填、'format' 不是最多 7 位整数 2 位小数的正数、'zero' 等于 0
 export function parseAmount(input) {
   const normalized = String(input).normalize('NFKC').trim().replace(',', '.')
-  if (!/^(?:\d{1,7}(?:\.\d{1,2})?|\.\d{1,2})$/.test(normalized)) return null
+  if (normalized === '') return { cents: null, error: 'empty' }
+  if (!/^(?:\d{1,7}(?:\.\d{1,2})?|\.\d{1,2})$/.test(normalized)) return { cents: null, error: 'format' }
   const cents = Math.round(Number(normalized) * 100)
-  return cents > 0 ? cents : null
+  return cents > 0 ? { cents, error: null } : { cents: null, error: 'zero' }
 }
 
 export function findCategory(name) {
