@@ -126,7 +126,9 @@ export default function App() {
   const status = !supabase ? 'unconfigured' : session === undefined ? 'checking' : !userId ? 'signed-out' : ownLedger ? ledger.status : 'loading'
   const selectedKey = dateKey(selectedDay)
   const isToday = selectedKey === dateKey(today)
+  // 同一分类的圆点排在一起，地图更好读；分类内仍按记录先后
   const dailyExpenses = expensesOn(expenses, selectedKey)
+    .sort((a, b) => categories.indexOf(a.category) - categories.indexOf(b.category))
   const total = totalCents(dailyExpenses)
 
   useEffect(() => {
