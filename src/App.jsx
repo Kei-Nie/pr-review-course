@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Account from './Account.jsx'
 import Sheet from './Sheet.jsx'
 import { deleteExpense as deleteStoredExpense, fetchExpenses, insertExpense, migrateLocalExpenses } from './expenseStore.js'
-import { addExpense, categories, dateKey, expensesOn, maxNoteLength, parseAmount, removeExpense, shiftDay, totalCents } from './ledger.js'
+import { addExpense, categories, dateKey, expensesOn, maxNoteLength, parseAmount, removeExpense, shiftDay, toCsv, totalCents } from './ledger.js'
 import { supabase } from './supabase.js'
 import { useSession } from './useSession.js'
 import './App.css'
@@ -250,6 +250,16 @@ export default function App() {
 
   const dismissSheet = () => setSheet(null)
 
+  // 把当前账号的全部消费下载成 CSV（带 BOM，Excel 打开中文不乱码）
+  function exportCsv() {
+    const blob = new Blob(['\uFEFF' + toCsv(expenses)], { type: 'text/csv;charset=utf-8' })
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(blob)
+    link.download = `spendary-${dateKey(today)}.csv`
+    link.click()
+    URL.revokeObjectURL(link.href)
+  }
+
   return (
     <div className="journal">
       <header className="brand">
@@ -308,7 +318,10 @@ export default function App() {
         </section>
 
         <section className="map-panel" aria-labelledby="map-title">
-          <div className="map-heading"><h2 id="map-title">消费地图</h2></div>
+          <div className="map-heading">
+            <h2 id="map-title">消费地图</h2>
+            {status === 'ready' && expenses.length > 0 && <button type="button" className="text-button" onClick={exportCsv}>导出 CSV</button>}
+          </div>
           <div className="map-paper">
             {dailyExpenses.length === 0 ? (
               <div className="empty-map">

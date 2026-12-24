@@ -126,7 +126,8 @@
 }
 
 .map-panel { padding: 15px; }
-.map-heading { margin: 0 0 13px 2px; }
+.map-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 13px 2px; }
+.text-button { border: 0; background: transparent; color: var(--accent); font-size: 14px; padding: 6px 2px; }
 .map-heading h2 { font: 700 23px/1.25 var(--serif); }
 
 .map-paper {
