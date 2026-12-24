@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Account from './Account.jsx'
 import Sheet from './Sheet.jsx'
 import { deleteExpense as deleteStoredExpense, fetchExpenses, insertExpense, migrateLocalExpenses } from './expenseStore.js'
-import { addExpense, categories, dateKey, expensesOn, maxNoteLength, parseAmount, removeExpense, shiftDay, totalCents } from './ledger.js'
+import { addExpense, categories, dateKey, expensesInMonth, expensesOn, maxNoteLength, parseAmount, removeExpense, shiftDay, totalCents } from './ledger.js'
 import { supabase } from './supabase.js'
 import { useSession } from './useSession.js'
 import './App.css'
@@ -128,6 +128,7 @@ export default function App() {
   const isToday = selectedKey === dateKey(today)
   const dailyExpenses = expensesOn(expenses, selectedKey)
   const total = totalCents(dailyExpenses)
+  const monthTotal = totalCents(expensesInMonth(expenses, selectedDay))
 
   useEffect(() => {
     const syncToday = () => setToday(new Date())
@@ -284,7 +285,7 @@ export default function App() {
               <div className="summary-label">{isToday ? '今日总额' : '当日总额'}</div>
               <div className="summary-amount">{formatMoney(total)}</div>
             </div>
-            <span className="expense-count">{dailyExpenses.length} 笔</span>
+            <span className="expense-count">{dailyExpenses.length} 笔 · 本月 {formatMoney(monthTotal)}</span>
           </div>
 
           {ownLedger && ledger.error && (

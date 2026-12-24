@@ -5,6 +5,7 @@ import {
   addExpense,
   categories,
   dateKey,
+  expensesInMonth,
   expensesOn,
   findCategory,
   fromRow,
@@ -132,6 +133,25 @@ describe('R4 今天的总额', () => {
   test('R4 总额：没有消费时为 0', () => {
     expect(totalCents([])).toBe(0)
     expect(totalCents(expensesOn(expenses, '2026-01-01'))).toBe(0)
+  })
+})
+
+describe('R4 本月合计', () => {
+  const expenses = [
+    make('a', '2026-12-01', 450),
+    make('b', '2026-12-10', 1800, transport),
+    make('c', '2026-12-31', 7200, shopping),
+    make('n', '2026-11-30', 10000),
+  ]
+
+  test('R4 本月合计：只统计选中日期所在月份', () => {
+    const month = expensesInMonth(expenses, new Date(2026, 11, 10))
+    expect(month.map((expense) => expense.id)).toEqual(['a', 'b', 'c'])
+    expect(totalCents(month)).toBe(9450)
+  })
+
+  test('R4 本月合计：这个月没有消费时为 0', () => {
+    expect(totalCents(expensesInMonth([], new Date(2026, 11, 10)))).toBe(0)
   })
 })
 
