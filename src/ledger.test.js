@@ -8,7 +8,9 @@ import {
   expensesOn,
   findCategory,
   fromRow,
+  fromMonthlyRows,
   fromRows,
+  monthKey,
   normalizeDay,
   parseAmount,
   parseStoredExpenses,
@@ -262,5 +264,23 @@ describe('R6 保存与读取', () => {
     const withLongNote = make('7a1c2d3e-0000-4000-8000-000000000002', '2026-12-10', 1800, transport, '旧备注'.repeat(200))
     const migrated = parseStoredExpenses(JSON.stringify([expense, withLongNote]))
     expect(fromRows(migrated.map(toRow))).toEqual([expense, withLongNote])
+  })
+})
+
+describe('R7 本月汇总', () => {
+  test('R7 本月：monthKey 返回当月 1 号', () => {
+    expect(monthKey(new Date(2026, 11, 19))).toBe('2026-12-01')
+    expect(monthKey(new Date(2026, 0, 31, 23, 59))).toBe('2026-01-01')
+  })
+
+  test('R7 本月：汇总行按金额从大到小，未知分类和坏数据被丢弃', () => {
+    const rows = [
+      { category: 'food', cents: 450 },
+      { category: 'travel', cents: 1800 },
+      { category: 'unknown', cents: 99 },
+      { category: 'shopping', cents: '12' },
+    ]
+    expect(fromMonthlyRows(rows)).toEqual([{ category: transport, cents: 1800 }, { category: food, cents: 450 }])
+    expect(fromMonthlyRows(null)).toEqual([])
   })
 })

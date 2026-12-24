@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import Account from './Account.jsx'
 import Sheet from './Sheet.jsx'
-import { deleteExpense as deleteStoredExpense, fetchExpenses, insertExpense, migrateLocalExpenses } from './expenseStore.js'
-import { addExpense, categories, dateKey, expensesOn, maxNoteLength, parseAmount, removeExpense, shiftDay, totalCents } from './ledger.js'
+import { deleteExpense as deleteStoredExpense, fetchExpenses, fetchMonthlyTotals, insertExpense, migrateLocalExpenses } from './expenseStore.js'
+import { addExpense, categories, dateKey, expensesOn, maxNoteLength, monthKey, parseAmount, removeExpense, shiftDay, totalCents } from './ledger.js'
 import { supabase } from './supabase.js'
 import { useSession } from './useSession.js'
 import './App.css'
@@ -113,6 +113,7 @@ export default function App() {
   const userId = session?.user.id ?? null
   const [ledger, setLedger] = useState({ userId: null, status: 'idle', expenses: [], error: '' })
   const [reloadCount, setReloadCount] = useState(0)
+  const [monthly, setMonthly] = useState({ key: '', totals: [] })
   const [sheet, setSheet] = useState(null)
   const [storageError, setStorageError] = useState('')
   const [pending, setPending] = useState(false)
@@ -170,6 +171,20 @@ export default function App() {
       cancelled = true
     }
   }, [userId, reloadCount])
+
+  // 本月各分类合计：账本变化后跟着刷新；读不到就不显示这一行
+  const month = monthKey(today)
+  useEffect(() => {
+    if (!userId || ledger.userId !== userId || ledger.status !== 'ready') return
+    let cancelled = false
+    fetchMonthlyTotals(userId, month)
+      .then((totals) => { if (!cancelled) setMonthly({ key: `${userId}:${month}`, totals }) })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [userId, month, ledger])
+  const monthlyTotals = monthly.key === `${userId}:${month}` ? monthly.totals : []
 
   // 回到页面时重新读取，另一台设备上的新记录也会出现
   useEffect(() => {
@@ -286,6 +301,12 @@ export default function App() {
             </div>
             <span className="expense-count">{dailyExpenses.length} 笔</span>
           </div>
+
+          {monthlyTotals.length > 0 && (
+            <p className="monthly-totals">
+              本月 {monthlyTotals.map(({ category, cents }) => `${category.name} ${formatMoney(cents)}`).join(' · ')}
+            </p>
+          )}
 
           {ownLedger && ledger.error && (
             <p className="sync-error field-error" role="alert">
