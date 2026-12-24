@@ -33,11 +33,12 @@ export function normalizeDay(day) {
   return dateKey(date)
 }
 
-// 金额输入 → 分；不合法时返回 null
+// 金额输入 → 分；不合法时返回 null。允许末尾带「元」，例如 "12.5元"
 export function parseAmount(input) {
-  const normalized = String(input).normalize('NFKC').trim().replace(',', '.')
+  const normalized = String(input).normalize('NFKC').trim().replace(/元$/, '').trim().replace(',', '.')
   if (!/^(?:\d{1,7}(?:\.\d{1,2})?|\.\d{1,2})$/.test(normalized)) return null
-  const cents = Math.round(Number(normalized) * 100)
+  // 只保留到分，多出来的部分直接舍去，不做四舍五入，避免多记钱
+  const cents = Math.floor(Number(normalized) * 100)
   return cents > 0 ? cents : null
 }
 

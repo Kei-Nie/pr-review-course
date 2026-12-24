@@ -34,6 +34,12 @@ describe('R1 金额输入', () => {
     expect(parseAmount('19.99')).toBe(1999)
   })
 
+  test('R1 金额：末尾的「元」会被忽略', () => {
+    expect(parseAmount('12元')).toBe(1200)
+    expect(parseAmount('3.50元')).toBe(350)
+    expect(parseAmount(' 8 元 ')).toBe(800)
+  })
+
   test('R1 金额：前后空格被去掉后仍按合法金额换算', () => {
     expect(parseAmount('  72.00 ')).toBe(7200)
   })
