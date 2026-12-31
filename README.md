@@ -27,3 +27,14 @@ python verify_skill.py
 - 默认检查 `skills/large-repo-context/`，可用 `--skill-dir <路径>` 指定目录。
 - 仅跑离线检查可加 `--offline`。
 - 建议先运行 `gh auth status` 确认已登录 GitHub，避免匿名 API 限流。
+
+## 第 4 周第 1 节 · Eval 题库（`w4/`）
+
+- `w4/dataset.json`：31 道题（训练集 11、回归测试集 12、测试集 8），每题有 PR 链接、固定版本号和标准答案。**含测试集答案，改完 Agent 之前不要看。**
+- `w4/import_datasets.py`：把题库导入本地 MLflow，登记成 3 份数据集。不调用模型。
+
+把两个文件放进工作区的 `eval/` 文件夹，在工作区根目录运行：
+
+```bash
+uv run --python 3.12 --with mlflow==3.18.0 eval/import_datasets.py
+```
